@@ -61,4 +61,21 @@ export class Application {
         if (!data) return null;
         return new Application(data);
     }
+
+    static async hasInterviewStep(applicationId: number, interviewStepId: number): Promise<boolean> {
+        const data = await prisma.application.findFirst({
+            where: {
+                id: applicationId,
+                position: {
+                    interviewFlow: {
+                        interviewSteps: {
+                            some: { id: interviewStepId }
+                        }
+                    }
+                }
+            }
+        });
+
+        return Boolean(data);
+    }
 }

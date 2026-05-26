@@ -2,7 +2,9 @@ import { updateCandidateStageController } from './candidateController';
 import { Request, Response } from 'express';
 import { updateCandidateStage } from '../../application/services/candidateService';
 
-jest.mock('../../application/services/candidateService');
+jest.mock('../../application/services/candidateService', () => ({
+  updateCandidateStage: jest.fn(),
+}));
 
 describe('updateCandidateStageController', () => {
     it('should return 200 and updated candidate stage', async () => {

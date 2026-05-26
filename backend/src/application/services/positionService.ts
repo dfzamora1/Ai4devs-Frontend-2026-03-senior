@@ -1,9 +1,34 @@
 import { PrismaClient } from '@prisma/client';
-import { Position } from '../../domain/models/Position';
 
 const prisma = new PrismaClient();
 
-const calculateAverageScore = (interviews: any[]) => {
+type InterviewScore = {
+    score: number | null;
+};
+
+type CandidateApplication = {
+    id: number;
+    currentInterviewStep: number;
+    candidate: {
+        id: number;
+        firstName: string;
+        lastName: string;
+    };
+    interviews: InterviewScore[];
+    interviewStep: {
+        name: string;
+    };
+};
+
+type FlowStep = {
+    id: number;
+    interviewFlowId: number;
+    interviewTypeId: number;
+    name: string;
+    orderIndex: number;
+};
+
+const calculateAverageScore = (interviews: InterviewScore[]) => {
     if (interviews.length === 0) return 0;
     const totalScore = interviews.reduce((acc, interview) => acc + (interview.score || 0), 0);
     return totalScore / interviews.length;
@@ -20,8 +45,9 @@ export const getCandidatesByPositionService = async (positionId: number) => {
             }
         });
 
-        return applications.map(app => ({
+        return (applications as CandidateApplication[]).map((app) => ({
             fullName: `${app.candidate.firstName} ${app.candidate.lastName}`,
+            currentInterviewStepId: app.currentInterviewStep,
             currentInterviewStep: app.interviewStep.name,
             averageScore: calculateAverageScore(app.interviews),
             id: app.candidate.id,
@@ -55,7 +81,7 @@ export const getInterviewFlowByPositionService = async (positionId: number) => {
         interviewFlow: {
             id: positionWithInterviewFlow.interviewFlow.id,
             description: positionWithInterviewFlow.interviewFlow.description,
-            interviewSteps: positionWithInterviewFlow.interviewFlow.interviewSteps.map(step => ({
+            interviewSteps: (positionWithInterviewFlow.interviewFlow.interviewSteps as FlowStep[]).map((step) => ({
                 id: step.id,
                 interviewFlowId: step.interviewFlowId,
                 interviewTypeId: step.interviewTypeId,

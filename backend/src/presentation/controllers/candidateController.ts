@@ -33,21 +33,24 @@ export const getCandidateById = async (req: Request, res: Response) => {
 
 export const updateCandidateStageController = async (req: Request, res: Response) => {
     try {
-        const id = parseInt(req.params.id);
-        const { applicationId, currentInterviewStep } = req.body;
-        const applicationIdNumber = parseInt(applicationId);
-        if (isNaN(applicationIdNumber)) {
-            return res.status(400).json({ error: 'Invalid position ID format' });
+        const id = Number(req.params.id);
+        if (!Number.isInteger(id) || id <= 0) {
+            return res.status(400).json({ error: 'Invalid candidate ID format' });
         }
-        const currentInterviewStepNumber = parseInt(currentInterviewStep);
-        if (isNaN(currentInterviewStepNumber)) {
+        const { applicationId, currentInterviewStep } = req.body;
+        const applicationIdNumber = Number(applicationId);
+        if (!Number.isInteger(applicationIdNumber) || applicationIdNumber <= 0) {
+            return res.status(400).json({ error: 'Invalid application ID format' });
+        }
+        const currentInterviewStepNumber = Number(currentInterviewStep);
+        if (!Number.isInteger(currentInterviewStepNumber) || currentInterviewStepNumber <= 0) {
             return res.status(400).json({ error: 'Invalid currentInterviewStep format' });
         }
         const updatedCandidate = await updateCandidateStage(id, applicationIdNumber, currentInterviewStepNumber);
         res.status(200).json({ message: 'Candidate stage updated successfully', data: updatedCandidate });
     } catch (error: unknown) {
         if (error instanceof Error) {
-            if (error.message === 'Error: Application not found') {
+            if (error.message === 'Application not found') {
                 res.status(404).json({ message: 'Application not found', error: error.message });
             } else {
                 res.status(400).json({ message: 'Error updating candidate stage', error: error.message });

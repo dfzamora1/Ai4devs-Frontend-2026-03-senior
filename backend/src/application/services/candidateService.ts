@@ -66,20 +66,21 @@ export const findCandidateById = async (id: number): Promise<Candidate | null> =
 };
 
 export const updateCandidateStage = async (id: number, applicationIdNumber: number, currentInterviewStep: number) => {
-    try {
-        const application = await Application.findOneByPositionCandidateId(applicationIdNumber, id);
-        if (!application) {
-            throw new Error('Application not found');
-        }
-
-        // Actualizar solo la etapa de la entrevista actual de la aplicación específica
-        application.currentInterviewStep = currentInterviewStep;
-
-        // Guardar la aplicación actualizada
-        await application.save();
-
-        return application;
-    } catch (error: any) {
-        throw new Error(error);
+    const application = await Application.findOneByPositionCandidateId(applicationIdNumber, id);
+    if (!application) {
+        throw new Error('Application not found');
     }
+
+    const isValidStep = await Application.hasInterviewStep(applicationIdNumber, currentInterviewStep);
+    if (!isValidStep) {
+        throw new Error('Interview step does not belong to position flow');
+    }
+
+    // Actualizar solo la etapa de la entrevista actual de la aplicación específica
+    application.currentInterviewStep = currentInterviewStep;
+
+    // Guardar la aplicación actualizada
+    await application.save();
+
+    return application;
 };

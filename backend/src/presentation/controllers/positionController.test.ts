@@ -2,7 +2,10 @@ import { getCandidatesByPosition } from './positionController';
 import { Request, Response } from 'express';
 import { getCandidatesByPositionService } from '../../application/services/positionService';
 
-jest.mock('../../application/services/positionService');
+jest.mock('../../application/services/positionService', () => ({
+  getCandidatesByPositionService: jest.fn(),
+  getInterviewFlowByPositionService: jest.fn(),
+}));
 
 describe('getCandidatesByPosition', () => {
   it('should return 200 and candidates data', async () => {

@@ -185,7 +185,7 @@ paths:
           description: Invalid file type, only PDF and DOCX are allowed
         '500':
           description: Error during the file upload process
-  /position/{id}/candidates:
+  /positions/{id}/candidates:
     get:
       summary: Get candidates by position
       description: Retrieves all candidates for a specific position.
@@ -208,6 +208,12 @@ paths:
                   properties:
                     fullName:
                       type: string
+                    id:
+                      type: integer
+                    applicationId:
+                      type: integer
+                    currentInterviewStepId:
+                      type: integer
                     currentInterviewStep:
                       type: string
                     averageScore:
@@ -216,7 +222,25 @@ paths:
           description: Position not found
         '500':
           description: Internal server error
-  /candidates/{id}:
+  /positions/{id}/interviewFlow:
+    get:
+      summary: Get interview flow by position
+      description: Retrieves the configured interview steps for a position.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: ID of the position
+      responses:
+        '200':
+          description: Position interview flow
+        '400':
+          description: Invalid position ID
+        '404':
+          description: Position not found
+  /candidates/{id}/stage:
     put:
       summary: Update candidate stage
       description: Updates the interview stage of a specific candidate.
